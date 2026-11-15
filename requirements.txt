@@ -1,0 +1,6 @@
+numpy
+pandas
+torch
+gymnasium==1.4.0
+stable-baselines3==2.9.2
+hmmlearn==0.3.3

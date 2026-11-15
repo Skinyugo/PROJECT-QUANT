@@ -1,0 +1,224 @@
+{
+  "SPY": {
+    "rows": 1409,
+    "first": "1999-11-12",
+    "last": "2026-11-06",
+    "issues": {
+      "partial_week_dropped": [
+        "2026-11-09"
+      ],
+      "calendar_gaps_gt_10d": [
+        "2001-09-21"
+      ]
+    }
+  },
+  "QQQ": {
+    "rows": 1409,
+    "first": "1999-11-12",
+    "last": "2026-11-06",
+    "issues": {
+      "partial_week_dropped": [
+        "2026-11-09"
+      ],
+      "calendar_gaps_gt_10d": [
+        "2001-09-21"
+      ]
+    }
+  },
+  "IWM": {
+    "rows": 1380,
+    "first": "2000-06-02",
+    "last": "2026-11-06",
+    "issues": {
+      "partial_week_dropped": [
+        "2026-11-09"
+      ],
+      "calendar_gaps_gt_10d": [
+        "2001-09-21"
+      ]
+    }
+  },
+  "EFA": {
+    "rows": 1316,
+    "first": "2001-08-24",
+    "last": "2026-11-06",
+    "issues": {
+      "partial_week_dropped": [
+        "2026-11-09"
+      ],
+      "calendar_gaps_gt_10d": [
+        "2001-09-21"
+      ]
+    }
+  },
+  "EEM": {
+    "rows": 1230,
+    "first": "2003-04-17",
+    "last": "2026-11-06",
+    "issues": {
+      "partial_week_dropped": [
+        "2026-11-09"
+      ],
+      "abs_weekly_return_gt_25pct": {
+        "2008-10-31": 0.283
+      }
+    }
+  },
+  "TLT": {
+    "rows": 1267,
+    "first": "2002-08-02",
+    "last": "2026-11-06",
+    "issues": {
+      "partial_week_dropped": [
+        "2026-11-09"
+      ]
+    }
+  },
+  "IEF": {
+    "rows": 1267,
+    "first": "2002-08-02",
+    "last": "2026-11-06",
+    "issues": {
+      "partial_week_dropped": [
+        "2026-11-09"
+      ]
+    }
+  },
+  "GLD": {
+    "rows": 1146,
+    "first": "2004-11-26",
+    "last": "2026-11-06",
+    "issues": {
+      "partial_week_dropped": [
+        "2026-11-09"
+      ]
+    }
+  },
+  "VNQ": {
+    "rows": 1153,
+    "first": "2004-10-08",
+    "last": "2026-11-06",
+    "issues": {
+      "partial_week_dropped": [
+        "2026-11-09"
+      ]
+    }
+  },
+  "XLE": {
+    "rows": 1409,
+    "first": "1999-11-12",
+    "last": "2026-11-06",
+    "issues": {
+      "partial_week_dropped": [
+        "2026-11-09"
+      ],
+      "calendar_gaps_gt_10d": [
+        "2001-09-21"
+      ],
+      "abs_weekly_return_gt_25pct": {
+        "2008-10-10": -0.2644
+      }
+    }
+  },
+  "XLK": {
+    "rows": 1409,
+    "first": "1999-11-12",
+    "last": "2026-11-06",
+    "issues": {
+      "partial_week_dropped": [
+        "2026-11-09"
+      ],
+      "calendar_gaps_gt_10d": [
+        "2001-09-21"
+      ]
+    }
+  },
+  "XLF": {
+    "rows": 1409,
+    "first": "1999-11-12",
+    "last": "2026-11-06",
+    "issues": {
+      "partial_week_dropped": [
+        "2026-11-09"
+      ],
+      "calendar_gaps_gt_10d": [
+        "2001-09-21"
+      ],
+      "abs_weekly_return_gt_25pct": {
+        "2008-11-28": 0.3079,
+        "2009-03-13": 0.3252
+      }
+    }
+  },
+  "XLV": {
+    "rows": 1409,
+    "first": "1999-11-12",
+    "last": "2026-11-06",
+    "issues": {
+      "partial_week_dropped": [
+        "2026-11-09"
+      ],
+      "calendar_gaps_gt_10d": [
+        "2001-09-21"
+      ]
+    }
+  },
+  "XLU": {
+    "rows": 1409,
+    "first": "1999-11-12",
+    "last": "2026-11-06",
+    "issues": {
+      "partial_week_dropped": [
+        "2026-11-09"
+      ],
+      "calendar_gaps_gt_10d": [
+        "2001-09-21"
+      ]
+    }
+  },
+  "XLP": {
+    "rows": 1409,
+    "first": "1999-11-12",
+    "last": "2026-11-06",
+    "issues": {
+      "partial_week_dropped": [
+        "2026-11-09"
+      ],
+      "calendar_gaps_gt_10d": [
+        "2001-09-21"
+      ]
+    }
+  },
+  "XLY": {
+    "rows": 1409,
+    "first": "1999-11-12",
+    "last": "2026-11-06",
+    "issues": {
+      "partial_week_dropped": [
+        "2026-11-09"
+      ],
+      "calendar_gaps_gt_10d": [
+        "2001-09-21"
+      ]
+    }
+  },
+  "UST3M": {
+    "rows": 11296,
+    "first": "1981-09-01",
+    "last": "2026-11-06"
+  },
+  "UST10Y": {
+    "rows": 16198,
+    "first": "1962-01-02",
+    "last": "2026-11-06"
+  },
+  "_panel": {
+    "weeks": 1146,
+    "assets": 16,
+    "start": "2004-11-26",
+    "end": "2026-11-06",
+    "alignment_repairs": {},
+    "nan_cells": 0,
+    "frequency": "weekly (week-ending bar; Friday or last trading day of the week)"
+  }
+}
