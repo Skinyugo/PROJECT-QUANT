@@ -1,0 +1,135 @@
+# FX majors and selected crosses. Quote currency is the instrument currency; data via OANDA practice.
+# Tick size is OANDA's display precision (5 decimals; 3 for JPY pairs). Lot size is one unit.
+instruments:
+  - id: FX:EUR_USD
+    asset_class: FX
+    symbol: EUR/USD
+    name: EUR/USD spot
+    currency: USD
+    calendar: FX24X5
+    tick_size: '0.00001'
+    lot_size: '1'
+    can_short: true
+    primary_source: oanda
+    source_symbols:
+      oanda: EUR_USD
+  - id: FX:USD_JPY
+    asset_class: FX
+    symbol: USD/JPY
+    name: USD/JPY spot
+    currency: JPY
+    calendar: FX24X5
+    tick_size: '0.001'
+    lot_size: '1'
+    can_short: true
+    primary_source: oanda
+    source_symbols:
+      oanda: USD_JPY
+  - id: FX:GBP_USD
+    asset_class: FX
+    symbol: GBP/USD
+    name: GBP/USD spot
+    currency: USD
+    calendar: FX24X5
+    tick_size: '0.00001'
+    lot_size: '1'
+    can_short: true
+    primary_source: oanda
+    source_symbols:
+      oanda: GBP_USD
+  - id: FX:AUD_USD
+    asset_class: FX
+    symbol: AUD/USD
+    name: AUD/USD spot
+    currency: USD
+    calendar: FX24X5
+    tick_size: '0.00001'
+    lot_size: '1'
+    can_short: true
+    primary_source: oanda
+    source_symbols:
+      oanda: AUD_USD
+  - id: FX:USD_CAD
+    asset_class: FX
+    symbol: USD/CAD
+    name: USD/CAD spot
+    currency: CAD
+    calendar: FX24X5
+    tick_size: '0.00001'
+    lot_size: '1'
+    can_short: true
+    primary_source: oanda
+    source_symbols:
+      oanda: USD_CAD
+  - id: FX:USD_CHF
+    asset_class: FX
+    symbol: USD/CHF
+    name: USD/CHF spot
+    currency: CHF
+    calendar: FX24X5
+    tick_size: '0.00001'
+    lot_size: '1'
+    can_short: true
+    primary_source: oanda
+    source_symbols:
+      oanda: USD_CHF
+  - id: FX:NZD_USD
+    asset_class: FX
+    symbol: NZD/USD
+    name: NZD/USD spot
+    currency: USD
+    calendar: FX24X5
+    tick_size: '0.00001'
+    lot_size: '1'
+    can_short: true
+    primary_source: oanda
+    source_symbols:
+      oanda: NZD_USD
+  - id: FX:EUR_GBP
+    asset_class: FX
+    symbol: EUR/GBP
+    name: EUR/GBP spot
+    currency: GBP
+    calendar: FX24X5
+    tick_size: '0.00001'
+    lot_size: '1'
+    can_short: true
+    primary_source: oanda
+    source_symbols:
+      oanda: EUR_GBP
+  - id: FX:EUR_JPY
+    asset_class: FX
+    symbol: EUR/JPY
+    name: EUR/JPY spot
+    currency: JPY
+    calendar: FX24X5
+    tick_size: '0.001'
+    lot_size: '1'
+    can_short: true
+    primary_source: oanda
+    source_symbols:
+      oanda: EUR_JPY
+  - id: FX:GBP_JPY
+    asset_class: FX
+    symbol: GBP/JPY
+    name: GBP/JPY spot
+    currency: JPY
+    calendar: FX24X5
+    tick_size: '0.001'
+    lot_size: '1'
+    can_short: true
+    primary_source: oanda
+    source_symbols:
+      oanda: GBP_JPY
+  - id: FX:AUD_JPY
+    asset_class: FX
+    symbol: AUD/JPY
+    name: AUD/JPY spot
+    currency: JPY
+    calendar: FX24X5
+    tick_size: '0.001'
+    lot_size: '1'
+    can_short: true
+    primary_source: oanda
+    source_symbols:
+      oanda: AUD_JPY

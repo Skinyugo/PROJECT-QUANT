@@ -1,0 +1,244 @@
+# US-listed ETFs. Long-only by default; data and paper trading via Alpaca.
+instruments:
+  - id: ETF:SPY
+    asset_class: ETF
+    symbol: SPY
+    name: SPDR S&P 500 ETF
+    currency: USD
+    calendar: XNYS
+    tick_size: '0.01'
+    lot_size: '1'
+    primary_source: alpaca
+    source_symbols:
+      alpaca: SPY
+  - id: ETF:QQQ
+    asset_class: ETF
+    symbol: QQQ
+    name: Invesco QQQ (Nasdaq-100)
+    currency: USD
+    calendar: XNYS
+    tick_size: '0.01'
+    lot_size: '1'
+    primary_source: alpaca
+    source_symbols:
+      alpaca: QQQ
+  - id: ETF:IWM
+    asset_class: ETF
+    symbol: IWM
+    name: iShares Russell 2000
+    currency: USD
+    calendar: XNYS
+    tick_size: '0.01'
+    lot_size: '1'
+    primary_source: alpaca
+    source_symbols:
+      alpaca: IWM
+  - id: ETF:EFA
+    asset_class: ETF
+    symbol: EFA
+    name: iShares MSCI EAFE
+    currency: USD
+    calendar: XNYS
+    tick_size: '0.01'
+    lot_size: '1'
+    primary_source: alpaca
+    source_symbols:
+      alpaca: EFA
+  - id: ETF:EEM
+    asset_class: ETF
+    symbol: EEM
+    name: iShares MSCI Emerging Markets
+    currency: USD
+    calendar: XNYS
+    tick_size: '0.01'
+    lot_size: '1'
+    primary_source: alpaca
+    source_symbols:
+      alpaca: EEM
+  - id: ETF:TLT
+    asset_class: ETF
+    symbol: TLT
+    name: iShares 20+ Year Treasury Bond
+    currency: USD
+    calendar: XNYS
+    tick_size: '0.01'
+    lot_size: '1'
+    primary_source: alpaca
+    source_symbols:
+      alpaca: TLT
+  - id: ETF:IEF
+    asset_class: ETF
+    symbol: IEF
+    name: iShares 7-10 Year Treasury Bond
+    currency: USD
+    calendar: XNYS
+    tick_size: '0.01'
+    lot_size: '1'
+    primary_source: alpaca
+    source_symbols:
+      alpaca: IEF
+  - id: ETF:LQD
+    asset_class: ETF
+    symbol: LQD
+    name: iShares iBoxx Investment Grade Corporate Bond
+    currency: USD
+    calendar: XNYS
+    tick_size: '0.01'
+    lot_size: '1'
+    primary_source: alpaca
+    source_symbols:
+      alpaca: LQD
+  - id: ETF:HYG
+    asset_class: ETF
+    symbol: HYG
+    name: iShares iBoxx High Yield Corporate Bond
+    currency: USD
+    calendar: XNYS
+    tick_size: '0.01'
+    lot_size: '1'
+    primary_source: alpaca
+    source_symbols:
+      alpaca: HYG
+  - id: ETF:GLD
+    asset_class: ETF
+    symbol: GLD
+    name: SPDR Gold Shares
+    currency: USD
+    calendar: XNYS
+    tick_size: '0.01'
+    lot_size: '1'
+    primary_source: alpaca
+    source_symbols:
+      alpaca: GLD
+  - id: ETF:USO
+    asset_class: ETF
+    symbol: USO
+    name: United States Oil Fund (WTI futures)
+    currency: USD
+    calendar: XNYS
+    tick_size: '0.01'
+    lot_size: '1'
+    primary_source: alpaca
+    source_symbols:
+      alpaca: USO
+  - id: ETF:BNO
+    asset_class: ETF
+    symbol: BNO
+    name: United States Brent Oil Fund (Brent futures)
+    currency: USD
+    calendar: XNYS
+    tick_size: '0.01'
+    lot_size: '1'
+    primary_source: alpaca
+    source_symbols:
+      alpaca: BNO
+  - id: ETF:UUP
+    asset_class: ETF
+    symbol: UUP
+    name: Invesco DB US Dollar Index Bullish
+    currency: USD
+    calendar: XNYS
+    tick_size: '0.01'
+    lot_size: '1'
+    primary_source: alpaca
+    source_symbols:
+      alpaca: UUP
+  - id: ETF:XLB
+    asset_class: ETF
+    symbol: XLB
+    name: Materials Select Sector SPDR
+    currency: USD
+    calendar: XNYS
+    tick_size: '0.01'
+    lot_size: '1'
+    primary_source: alpaca
+    source_symbols:
+      alpaca: XLB
+  - id: ETF:XLE
+    asset_class: ETF
+    symbol: XLE
+    name: Energy Select Sector SPDR
+    currency: USD
+    calendar: XNYS
+    tick_size: '0.01'
+    lot_size: '1'
+    primary_source: alpaca
+    source_symbols:
+      alpaca: XLE
+  - id: ETF:XLF
+    asset_class: ETF
+    symbol: XLF
+    name: Financial Select Sector SPDR
+    currency: USD
+    calendar: XNYS
+    tick_size: '0.01'
+    lot_size: '1'
+    primary_source: alpaca
+    source_symbols:
+      alpaca: XLF
+  - id: ETF:XLI
+    asset_class: ETF
+    symbol: XLI
+    name: Industrial Select Sector SPDR
+    currency: USD
+    calendar: XNYS
+    tick_size: '0.01'
+    lot_size: '1'
+    primary_source: alpaca
+    source_symbols:
+      alpaca: XLI
+  - id: ETF:XLK
+    asset_class: ETF
+    symbol: XLK
+    name: Technology Select Sector SPDR
+    currency: USD
+    calendar: XNYS
+    tick_size: '0.01'
+    lot_size: '1'
+    primary_source: alpaca
+    source_symbols:
+      alpaca: XLK
+  - id: ETF:XLP
+    asset_class: ETF
+    symbol: XLP
+    name: Consumer Staples Select Sector SPDR
+    currency: USD
+    calendar: XNYS
+    tick_size: '0.01'
+    lot_size: '1'
+    primary_source: alpaca
+    source_symbols:
+      alpaca: XLP
+  - id: ETF:XLU
+    asset_class: ETF
+    symbol: XLU
+    name: Utilities Select Sector SPDR
+    currency: USD
+    calendar: XNYS
+    tick_size: '0.01'
+    lot_size: '1'
+    primary_source: alpaca
+    source_symbols:
+      alpaca: XLU
+  - id: ETF:XLV
+    asset_class: ETF
+    symbol: XLV
+    name: Health Care Select Sector SPDR
+    currency: USD
+    calendar: XNYS
+    tick_size: '0.01'
+    lot_size: '1'
+    primary_source: alpaca
+    source_symbols:
+      alpaca: XLV
+  - id: ETF:XLY
+    asset_class: ETF
+    symbol: XLY
+    name: Consumer Discretionary Select Sector SPDR
+    currency: USD
+    calendar: XNYS
+    tick_size: '0.01'
+    lot_size: '1'
+    primary_source: alpaca
+    source_symbols:
+      alpaca: XLY

@@ -1,0 +1,42 @@
+# Tradable universe for the free-data phase: broad ETFs, FX, and USD-quoted crypto.
+# Members enter only after 60 daily bars are available at the decision time (point-in-time seasoning).
+# Residual bias: this list was chosen in 2026; it sticks to long-standing asset-class proxies to limit it.
+id: core_v1
+description: Free-data multi-asset universe (ETFs, FX majors and crosses, BTC and ETH)
+seasoning_sessions: 60
+members:
+  - ETF:SPY
+  - ETF:QQQ
+  - ETF:IWM
+  - ETF:EFA
+  - ETF:EEM
+  - ETF:TLT
+  - ETF:IEF
+  - ETF:LQD
+  - ETF:HYG
+  - ETF:GLD
+  - ETF:USO
+  - ETF:BNO
+  - ETF:UUP
+  - ETF:XLB
+  - ETF:XLE
+  - ETF:XLF
+  - ETF:XLI
+  - ETF:XLK
+  - ETF:XLP
+  - ETF:XLU
+  - ETF:XLV
+  - ETF:XLY
+  - FX:EUR_USD
+  - FX:USD_JPY
+  - FX:GBP_USD
+  - FX:AUD_USD
+  - FX:USD_CAD
+  - FX:USD_CHF
+  - FX:NZD_USD
+  - FX:EUR_GBP
+  - FX:EUR_JPY
+  - FX:GBP_JPY
+  - FX:AUD_JPY
+  - CRYPTO:BTC_USD
+  - CRYPTO:ETH_USD

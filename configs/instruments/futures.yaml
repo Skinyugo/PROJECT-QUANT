@@ -1,0 +1,31 @@
+# Oil futures. Free data covers WTI only, through EIA's positional settlement series (RCLC1..RCLC4),
+# which EIA publishes on a weekly schedule: suitable for curve-shape (macro) features, not for daily trading.
+# Individual contracts and Brent futures need IBKR or a paid vendor.
+instruments:
+  - id: FUT:CL
+    asset_class: FUTURE
+    symbol: CL
+    name: NYMEX WTI crude oil (1,000 barrels)
+    currency: USD
+    calendar: CME_ENERGY
+    tick_size: '0.01'
+    lot_size: '1'
+    multiplier: '1000'
+    can_short: true
+    primary_source: eia
+    source_symbols:
+      eia: RCLC
+  - id: FUT:MCL
+    asset_class: FUTURE
+    symbol: MCL
+    name: NYMEX Micro WTI crude oil (100 barrels)
+    currency: USD
+    calendar: CME_ENERGY
+    tick_size: '0.01'
+    lot_size: '1'
+    multiplier: '100'
+    can_short: true
+    primary_source: eia
+    source_symbols:
+      eia: RCLC
+    notes: Priced from the CL series; MCL settles to CL.

@@ -1,0 +1,15 @@
+# CFTC contract market codes for the legacy futures-only COT report.
+# Verify codes against the CFTC's published list before relying on a new market.
+markets:
+  "067651": Crude oil, light sweet (NYMEX)
+  "099741": Euro FX (CME)
+  "097741": Japanese yen (CME)
+  "096742": British pound (CME)
+  "232741": Australian dollar (CME)
+  "090741": Canadian dollar (CME)
+  "092741": Swiss franc (CME)
+  "112741": New Zealand dollar (CME)
+  "088691": Gold (COMEX)
+  "13874A": E-mini S&P 500 (CME)
+  "043602": 10-year US Treasury note (CBOT)
+  "133741": Bitcoin (CME)

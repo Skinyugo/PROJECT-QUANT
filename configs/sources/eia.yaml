@@ -1,0 +1,15 @@
+# EIA petroleum series (API v2). Weekly stocks use the WPSR release rule; daily prices use the
+# conservative weekly-publication rule.
+weekly_stocks:
+  - {id: WCESTUS1, description: US crude oil stocks excluding SPR (thousand barrels)}
+  - {id: W_EPC0_SAX_YCUOK_MBBL, description: Cushing, OK crude oil stocks (thousand barrels)}
+  - {id: WGTSTUS1, description: US total motor gasoline stocks (thousand barrels)}
+  - {id: WDISTUS1, description: US distillate fuel oil stocks (thousand barrels)}
+futures_settlements:
+  - {id: RCLC1, description: NYMEX WTI contract 1 (front) settlement, USD/bbl}
+  - {id: RCLC2, description: NYMEX WTI contract 2 settlement}
+  - {id: RCLC3, description: NYMEX WTI contract 3 settlement}
+  - {id: RCLC4, description: NYMEX WTI contract 4 settlement}
+spot_prices:
+  - {id: RWTC, description: WTI Cushing spot, USD/bbl}
+  - {id: RBRTE, description: Europe Brent spot FOB, USD/bbl}

@@ -1,0 +1,51 @@
+# Spot crypto. USD-quoted instruments use Coinbase history (USD, reachable from US-hosted servers);
+# USDT-quoted instruments use Binance (accessible from Kenya; blocks US IP addresses). Perps are disabled.
+instruments:
+  - id: CRYPTO:BTC_USD
+    asset_class: CRYPTO_SPOT
+    symbol: BTC/USD
+    name: Bitcoin in US dollars
+    currency: USD
+    calendar: CRYPTO24X7
+    tick_size: '0.01'
+    lot_size: '0.00001'
+    primary_source: coinbase
+    source_symbols:
+      coinbase: BTC/USD
+      alpaca: BTC/USD
+      kraken: BTC/USD
+  - id: CRYPTO:ETH_USD
+    asset_class: CRYPTO_SPOT
+    symbol: ETH/USD
+    name: Ether in US dollars
+    currency: USD
+    calendar: CRYPTO24X7
+    tick_size: '0.01'
+    lot_size: '0.0001'
+    primary_source: coinbase
+    source_symbols:
+      coinbase: ETH/USD
+      alpaca: ETH/USD
+      kraken: ETH/USD
+  - id: CRYPTO:BTC_USDT
+    asset_class: CRYPTO_SPOT
+    symbol: BTC/USDT
+    name: Bitcoin in Tether (USDT exposure is separate from USD)
+    currency: USDT
+    calendar: CRYPTO24X7
+    tick_size: '0.01'
+    lot_size: '0.00001'
+    primary_source: binance
+    source_symbols:
+      binance: BTC/USDT
+  - id: CRYPTO:ETH_USDT
+    asset_class: CRYPTO_SPOT
+    symbol: ETH/USDT
+    name: Ether in Tether (USDT exposure is separate from USD)
+    currency: USDT
+    calendar: CRYPTO24X7
+    tick_size: '0.01'
+    lot_size: '0.0001'
+    primary_source: binance
+    source_symbols:
+      binance: ETH/USDT

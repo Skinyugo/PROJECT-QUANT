@@ -1,0 +1,21 @@
+# FRED series ingested with full ALFRED vintage history.
+# release_time: official release time (America/New_York) on the vintage date; null = unknown (end of day).
+# lag_minutes: allowance for the value to reach FRED after the official release.
+series:
+  # Rates and curve
+  - {id: DGS3MO, release_time: null, description: 3-month Treasury constant maturity}
+  - {id: DGS2, release_time: null, description: 2-year Treasury constant maturity}
+  - {id: DGS10, release_time: null, description: 10-year Treasury constant maturity}
+  - {id: DFII10, release_time: null, description: 10-year TIPS real yield}
+  - {id: T10YIE, release_time: null, description: 10-year breakeven inflation}
+  - {id: DFF, release_time: null, description: Effective federal funds rate}
+  # Inflation and labor (08:30 ET releases)
+  - {id: CPIAUCSL, release_time: "08:30", lag_minutes: 120, description: CPI all items, SA}
+  - {id: CPILFESL, release_time: "08:30", lag_minutes: 120, description: Core CPI, SA}
+  - {id: PAYEMS, release_time: "08:30", lag_minutes: 120, description: Nonfarm payrolls}
+  - {id: UNRATE, release_time: "08:30", lag_minutes: 120, description: Unemployment rate}
+  - {id: ICSA, release_time: "08:30", lag_minutes: 120, description: Initial jobless claims (weekly)}
+  # Dollar and credit
+  - {id: DTWEXBGS, release_time: null, description: Broad trade-weighted dollar index (free proxy; not DXY)}
+  - {id: BAMLH0A0HYM2, release_time: null, description: ICE BofA US high-yield option-adjusted spread}
+  - {id: BAMLC0A0CM, release_time: null, description: ICE BofA US corporate (IG) option-adjusted spread}
