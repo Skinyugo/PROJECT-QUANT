@@ -17,3 +17,4 @@ class QualityFlag(IntFlag):
     CROSS_SOURCE_MISMATCH = 32  # disagrees with a second source beyond tolerance
     REVISED = 64  # a later revision of a previously stored value
     REVISION_RISK = 128  # the source publishes no vintages; history may include later revisions
+    OFF_SESSION = 256  # observed on a day the reference market was closed (e.g. extended-hours index values)

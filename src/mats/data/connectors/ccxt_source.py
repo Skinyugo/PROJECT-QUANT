@@ -46,14 +46,24 @@ class Exchange(Protocol):
         ...
 
 
-def make_exchange(exchange_id: str) -> Exchange:
-    """Create a rate-limited public CCXT client (no API keys: market data only)."""
+def make_exchange(exchange_id: str, *, trust_env: bool = True) -> Exchange:
+    """Create a rate-limited public CCXT client (no API keys: market data only).
+
+    Args:
+        exchange_id: CCXT exchange id, e.g. ``coinbase``.
+        trust_env: Honor ``HTTPS_PROXY`` and CA-bundle environment variables. CCXT ignores them by
+            default, which silently bypasses corporate or sandbox proxies.
+    """
     import ccxt  # noqa: PLC0415 - heavy import, only needed when an exchange is actually used
 
     factory = getattr(ccxt, exchange_id, None)
     if factory is None:
         raise ConnectorError(f"ccxt has no exchange {exchange_id!r}")
-    exchange: Exchange = factory({"enableRateLimit": True})
+    client: Any = factory({"enableRateLimit": True, "trust_env": trust_env})
+    # CCXT derives the requests session flag before applying constructor config, so set it directly.
+    client.requests_trust_env = trust_env
+    client.session.trust_env = trust_env
+    exchange: Exchange = client
     return exchange
 
 

@@ -15,9 +15,10 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
     skip_db = pytest.mark.skip(reason="set MATS_TEST_DATABASE_URL to run PostgreSQL integration tests")
     skip_live = pytest.mark.skip(reason="set MATS_LIVE_TESTS=1 to call real external APIs")
     for item in items:
-        if "integration" in item.keywords and not os.environ.get("MATS_TEST_DATABASE_URL"):
+        # Markers, not keywords: keywords also contain directory names such as "integration".
+        if item.get_closest_marker("integration") and not os.environ.get("MATS_TEST_DATABASE_URL"):
             item.add_marker(skip_db)
-        if "live" in item.keywords and os.environ.get("MATS_LIVE_TESTS") != "1":
+        if item.get_closest_marker("live") and os.environ.get("MATS_LIVE_TESTS") != "1":
             item.add_marker(skip_live)
 
 

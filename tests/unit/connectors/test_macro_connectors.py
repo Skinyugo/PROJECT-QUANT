@@ -145,16 +145,25 @@ class TestCftc:
 
 class TestCboe:
     def test_vix_history(self, make_client) -> None:  # type: ignore[no-untyped-def]
+        # Rows observed live: Cboe publishes holiday values (extended-hours sessions) such as Thanksgiving.
         body = (
             b"DATE,OPEN,HIGH,LOW,CLOSE\n"
-            b"11/27/2026,14.10,14.90,13.80,14.25\n"
-            b"11/30/2026,14.30,16.00,14.20,15.75\n"
+            b"11/25/2026,28.16,34.95,27.49,28.29\n"
+            b"11/26/2026,27.18,27.54,26.57,26.80\n"
+            b"11/27/2026,24.89,27.52,23.81,23.81\n"
         )
         client, _, _ = make_client("cboe", cboe.BASE_URL, lambda r: httpx.Response(200, content=body))
         frame = cboe.CboeIndexConnector(client).history("VIX")
-        assert frame["value"].to_list() == [14.25, 15.75]
-        assert frame["event_time"].to_list()[0] == utc(2026, 11, 27, 21, 15)
-        assert frame["available_at"].to_list()[0] == utc(2026, 11, 28, 14, 0)  # next day 09:00 ET
+        assert frame["value"].to_list() == [28.29, 26.80, 23.81]
+        assert frame["event_time"].to_list() == [
+            utc(2026, 11, 25, 21, 15),  # 16:15 ET
+            utc(2026, 11, 26, 21, 15),  # holiday row, stamped 16:15 ET
+            utc(2026, 11, 27, 18, 15),  # half day: 13:00 close + 15 min
+        ]
+        assert frame["available_at"].to_list()[0] == utc(2026, 11, 26, 14, 0)  # next day 09:00 ET
+        off_session = [bool(f & QualityFlag.OFF_SESSION) for f in frame["quality_flags"].to_list()]
+        assert off_session == [False, True, False]
+        assert all(f & QualityFlag.REVISION_RISK for f in frame["quality_flags"].to_list())
 
     def test_missing_columns_and_unknown_index(self, make_client) -> None:  # type: ignore[no-untyped-def]
         client, _, _ = make_client(

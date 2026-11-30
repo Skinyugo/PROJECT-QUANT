@@ -39,7 +39,7 @@ Daily bars for 24-hour markets are built from hourly bars by `align_to_decisions
 | `EIA:RCLC1`..`EIA:RCLC4` | EIA API v2 NYMEX futures by position | settlement, 14:30 ET | 17:00 ET on the Wednesday after the observation's week (**verify**) | no | Positional: map to contracts with `positional_to_contracts` and the CL expiry rule; macro features only |
 | `EIA:RWTC`, `EIA:RBRTE` | EIA API v2 spot prices | date 00:00 UTC | same weekly rule (**verify**) | no | Brent futures are not free; Brent exposure is via BNO |
 | `COT:<code>:<field>` (fields `OPEN_INTEREST`, `NONCOMM_LONG`, `NONCOMM_SHORT`, `NONCOMM_NET`, `COMM_NET`) | CFTC public reporting (Socrata `6dca-aqww`, legacy futures only) | report date (Tuesday) 00:00 UTC | Friday 15:30 ET; next federal business day after Friday when a holiday falls Wednesday to Friday | no | Codes in `configs/sources/cftc.yaml` (**verify** new codes) |
-| `CBOE:VIX`, `CBOE:VIX9D`, `CBOE:VIX3M`, `CBOE:VIX6M` | Cboe daily history CSVs | 16:15 ET | 09:00 ET next calendar day (**verify**) | no | |
+| `CBOE:VIX`, `CBOE:VIX9D`, `CBOE:VIX3M`, `CBOE:VIX6M` | Cboe daily history CSVs (`cdn.cboe.com` redirects to `cdn-api.cboe.com`) | NYSE close + 15 min (16:15 ET, 13:15 ET on half days) | 09:00 ET next calendar day (**verify**) | no | The files include rows for US market holidays (extended-hours values); these carry `OFF_SESSION` |
 | `DEFILLAMA:STABLECOIN_SUPPLY_USD` | DefiLlama stablecoins API | day 00:00 UTC | + 24 h | no | Backfilled and re-attributed without vintages |
 | `FUNDING:<EXCHANGE>:<symbol>` | Exchange via CCXT | funding time | + 1 min | n/a | Analytics only; perpetual trading is disabled |
 
@@ -58,4 +58,5 @@ Daily bars for 24-hour markets are built from hourly bars by `align_to_decisions
 - **No single stocks:** free equity data is survivorship-biased; single stocks wait for a survivorship-free source.
 - **Alpaca eligibility:** whether Kenyan residents can open live Alpaca accounts is unconfirmed; Alpaca serves here as a data and paper-trading source.
 - **Futures:** individual contract history is not free; the WTI curve comes from EIA's weekly-published positional series and is not tradable on a daily cycle.
-- **Fixtures:** offline connector tests use payloads that follow each API's documentation. `tests/integration/test_connectors_live.py` (opt-in with `MATS_LIVE_TESTS=1`) checks parsers against live responses.
+- **Live validation (2026-11-30):** CFTC COT, Cboe, DefiLlama, Coinbase, and Kraken parsers pass against live responses. FRED, EIA, Alpaca, and OANDA parsers are tested only against documentation-derived payloads until keys are configured; `tests/integration/test_connectors_live.py` (opt-in with `MATS_LIVE_TESTS=1`) covers them.
+- **CCXT and proxies:** CCXT ignores proxy environment variables by default; `make_exchange` turns that on so corporate or sandbox proxies are honored.
