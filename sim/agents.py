@@ -223,11 +223,11 @@ class Coordinator:
             self.braked = True
         if self.braked:
             w = w * L.brake_exposure; fired.append("drawdown_brake")
-        X = self.R[t - L.cov_window: t][:, self.idx]
+        X = self.R[max(0, t - L.cov_window): t][:, self.idx]
         vol = float(np.sqrt(w @ np.cov(X.T) @ w * 52))
         if vol > L.vol_cap:
             w = w * L.vol_cap / vol; fired.append("vol_cap")
-        pr = self.R[t - L.cvar_window: t][:, self.idx] @ w
+        pr = self.R[max(0, t - L.cvar_window): t][:, self.idx] @ w
         k = max(1, int(np.ceil(0.05 * len(pr))))
         cvar = float(-np.sort(pr)[:k].mean())
         if cvar > L.cvar_cap:

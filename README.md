@@ -29,7 +29,7 @@ buy-and-hold. Full original numbers: [`results/evaluation.json`](results/evaluat
 | Path | Contents |
 |---|---|
 | `sim/` | **Offline rebuild of the simulator** (runs): data, costs, engine, benchmarks, agents, runner, report |
-| `results/sim/` | Rebuild output: [`report.html`](results/sim/report.html) (chart and tables), [`REPORT.md`](results/sim/REPORT.md), `simulation.json` |
+| `results/sim/` | Rebuild output: [`simulator.html`](results/sim/simulator.html) (interactive simulator, one file), [`report.html`](results/sim/report.html) (chart and tables), [`REPORT.md`](results/sim/REPORT.md), `simulation.json` |
 | `data/raw/` | Alpha Vantage weekly bars for 14 ETFs and 3-month / 10-year Treasury yields |
 | `data/processed/` | data-quality report |
 | `models/` | trained PPO and PPO-LSTM weights (main runs, ablations, sensitivity runs) |
@@ -53,6 +53,36 @@ python -m sim.run && python -m sim.report
 
 This writes `results/sim/` and prints the test-period results and the next week's
 paper-trading decision. Open `results/sim/report.html` in a browser for the chart.
+
+### Interactive simulator
+
+`results/sim/simulator.html` is the simulator as a web page. Download it and open it in
+a browser: it works offline, with the prices and the engine inside the one file.
+
+- **Period and strategy**: test, validation, training or the full 2005–2026 history, or
+  any range of years; the multi-agent system or any of the six benchmarks; any starting
+  capital.
+- **Agent settings**: prediction tilt, the Risk Agent and each of its limits (drawdown
+  brake, volatility cap, tail-loss cap, maximum weight), the no-trade band and trading
+  costs. Every change reruns the whole period at once.
+- **Charts**: account value and drawdown against buy & hold SPY, equal weight and the
+  shipped PPO-LSTM system, with the weeks the drawdown brake was on shaded.
+- **Week by week**: play, step or click the chart to open a week: holdings, the market
+  regime, which risk limits fired, and the orders filled at the next open. With the period
+  ending at the last week of data it also shows the next decision.
+- **Tables**: every strategy on the chosen period, the Risk Agent log and the weekly values.
+
+The page runs a JavaScript copy of the engine and agents (`sim/web/engine.js`), which
+matches the Python rebuild to within 1e-13 a week on all 18 checked runs. The regime
+probabilities and prediction scores come from the Python run. To rebuild the page after
+changing `sim/`:
+
+```bash
+python -m sim.run && python -m sim.build_web && node sim/web/parity.cjs
+```
+
+`sim.build_web` also writes `sim/web/dist/` (page, engine and data as separate files) for
+hosting on a web server.
 
 ### How the rebuild was checked
 
