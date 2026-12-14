@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quant ETF simulator</title>
+<meta name="claude:search" content="An interactive trading simulator that replays a multi-agent ETF portfolio week by week on historical prices from 2005 to 2026. Change the prediction tilt and the risk limits, pick a period, and compare the result with buy-and-hold and other benchmarks on growth and drawdown charts, holdings bars and an order log. A backtesting dashboard or paper-trading replay tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#16191c);--ink:light-dark(#0b0d0f,#eef1f3);--muted:light-dark(#4a545e,#a1abb4);
+  --panel:light-dark(#d5dbe0,#22282d);--panel2:light-dark(#e7ebee,#1c2125);--line:light-dark(#b9c1c8,#3a434b);
+  --grid:light-dark(#e3e7ea,#2a3137);--alarm:light-dark(#d41f14,#ff5a4e);--alarmbg:light-dark(#fde4e2,#3a1d1b);
+  --s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);
+  --focus:light-dark(#0b0d0f,#eef1f3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px)}h2{font-size:24px;margin-bottom:12px}h3{font-size:17px;margin:18px 0 8px}
+p{margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{padding-bottom:12px}.top p{color:var(--muted);max-width:70ch;margin-top:10px}
+.bar{background:var(--panel);padding-block:12px}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:end}
+label,.lab{font-size:14px;color:var(--muted);display:block}
+select,input[type=number]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;height:44px;padding:0 10px}
+input[type=number]{width:9.5em}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg .chk{margin-right:14px}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;margin:0;accent-color:var(--ink)}
+.chk i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.main{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);grid-template-areas:"r c" "s c";gap:22px 28px;align-items:start}
+.readout{grid-area:r}.charts{grid-area:c;position:sticky;top:12px}.settings{grid-area:s}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr);grid-template-areas:"r" "c" "s"}.charts{position:relative;top:auto}}
+.readout .big{font-family:"Inter Tight",Inter,sans-serif;font-size:clamp(44px,6vw,68px);font-weight:600;line-height:1}
+.readout .cap{color:var(--muted);margin:6px 0 14px}
+.strip{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px;padding:9px 0;border-top:1px solid var(--line);align-items:baseline}
+.strip b{font-size:19px;font-weight:600}.strip span{color:var(--muted);font-size:14px}
+.strip.head{border-top:0;padding-bottom:2px}.strip.head span{font-size:13px}
+.settings{background:var(--panel);border-radius:12px;padding:16px 16px 6px}
+.settings h2{font-size:20px;margin-bottom:4px}.settings .note{font-size:14px;color:var(--muted);margin-bottom:6px}
+.set{padding:6px 0;border-top:1px solid var(--line)}
+.set:first-of-type{border-top:0}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.row output{font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ink);background:transparent}
+.sub{margin-left:28px}
+.settings button{margin:8px 0 10px}
+.dis{opacity:.45;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-bottom:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.legend .sh{width:14px;height:12px;border-radius:2px;background:var(--alarmbg);border:1px solid var(--alarm)}
+svg{display:block;width:100%;overflow:visible;touch-action:pan-y}
+svg text{font-family:Inter,system-ui,sans-serif}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.14);display:none;white-space:nowrap;z-index:2}
+.tip .d{color:var(--muted);margin-bottom:2px}.tip div{display:flex;align-items:center;gap:6px}
+.tip i{width:12px;height:3px;border-radius:2px;display:inline-block}.tip b{font-variant-numeric:tabular-nums}
+.hint{font-size:14px;color:var(--muted);margin-top:4px}
+.replay{background:var(--panel2)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.ctl input[type=range]{flex:1 1 260px}
+.ctl .when{font-weight:600;font-variant-numeric:tabular-nums;min-width:10ch}
+.wk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:760px){.wk{grid-template-columns:minmax(0,1fr)}}
+.hrow{display:grid;grid-template-columns:4.2em minmax(0,1fr) 4.4em 6.2em;gap:8px;align-items:center;padding:4px 0;font-variant-numeric:tabular-nums}
+.hrow .tr{height:12px;background:var(--grid);border-radius:4px;overflow:hidden}
+.hrow .fl{height:100%;background:var(--s1);border-radius:4px}
+.hrow.cash .fl{background:var(--muted)}
+.hrow span:nth-child(3),.hrow span:nth-child(4){text-align:right}.hrow span:nth-child(4){color:var(--muted)}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-variant-numeric:tabular-nums}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--alarm);color:var(--alarm);background:var(--alarmbg);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:600}
+.ok{color:var(--muted)}
+.orders{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.orders td{padding:4px 6px;border-bottom:1px solid var(--line)}.orders td:last-child{text-align:right}
+.buy{color:var(--ink)}.sell{color:var(--alarm)}
+.next{margin-top:18px;border:2px solid var(--ink);border-radius:12px;padding:14px 16px}
+.scroll{overflow-x:auto}
+table.res{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+table.res th,table.res td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table.res th:first-child,table.res td:first-child{text-align:left;white-space:normal}
+table.res th{color:var(--muted);font-weight:600;font-size:14px}
+table.res tr.me td{font-weight:600}
+table.res tr.me td:first-child{box-shadow:inset 4px 0 0 var(--s1);padding-left:14px}
+details{margin-top:14px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.foot{color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+.foot p{max-width:90ch;margin-bottom:6px}
+#loading{padding:40px 0;color:var(--muted)}
+@media(max-width:600px){table{font-size:13px}table.stack thead{display:none}table.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}table.stack tr td{display:flow-root;border:0;padding:3px 0 3px 8em;text-align:start!important;white-space:normal!important;box-shadow:none!important}table.stack tr td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-8em;color:var(--muted)}table.stack tr td:first-child{padding-left:0!important;font-weight:600}table.stack tr td:first-child::before{display:none}table.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <h1>Quant ETF simulator</h1>
+  <p>Replay the multi-agent ETF strategy from PROJECT-QUANT week by week on historical prices, change its agents and risk limits, and compare it with simple benchmarks. Simulation on 2004–2026 weekly data: no real orders, not investment advice.</p>
+</div></header>
+
+<section class="band bar" aria-label="Period and strategy"><div class="wrap">
+  <div><span class="lab" id="lp">Period</span>
+    <div class="seg" role="group" aria-labelledby="lp">
+      <button type="button" id="p-test" data-p="test">Test 2020–26</button>
+      <button type="button" id="p-val" data-p="val">Validation 2017–19</button>
+      <button type="button" id="p-train" data-p="train">Training 2005–16</button>
+      <button type="button" id="p-full" data-p="full">Full 2005–26</button>
+    </div></div>
+  <div><label for="from">From</label><select id="from"></select></div>
+  <div><label for="to">To</label><select id="to"></select></div>
+  <div><label for="strategy">Strategy</label><select id="strategy"></select></div>
+  <div><label for="capital">Starting capital ($)</label><input id="capital" type="number" min="100" max="100000000" step="100" value="10000" inputmode="numeric"></div>
+  <div><span class="lab" id="lc">Compare with</span>
+    <div class="seg" role="group" aria-labelledby="lc">
+      <label class="chk"><input type="checkbox" id="c-rl" checked><i style="background:var(--s2)"></i>Shipped PPO-LSTM</label>
+      <label class="chk"><input type="checkbox" id="c-spy" checked><i style="background:var(--s3)"></i>Buy &amp; hold SPY</label>
+      <label class="chk"><input type="checkbox" id="c-ew" checked><i style="background:var(--s4)"></i>Equal weight</label>
+    </div></div>
+</div></section>
+
+<div id="loading" class="band"><div class="wrap">Loading the simulator…</div></div>
+
+<main class="band" id="app" hidden><div class="wrap main">
+  <div class="readout">
+    <div class="big" id="final">$0</div>
+    <p class="cap" id="finalcap"></p>
+    <div id="strips"></div>
+  </div>
+  <div class="charts" id="charts">
+    <h2 id="charttitle">Value of the account</h2>
+    <div class="legend" id="legend"></div>
+    <svg id="eq" role="img" aria-label="Account value over time for each strategy shown" tabindex="0"></svg>
+    <h3>Drawdown from the previous peak</h3>
+    <svg id="dd" role="img" aria-label="Drawdown over time for each strategy shown"></svg>
+    <p class="hint">Hover to read values; click a week to open it below. Shaded weeks: the drawdown brake was on.</p>
+    <div class="tip" id="tip" role="status"></div>
+  </div>
+  <form class="settings" id="settings" onsubmit="return false">
+    <h2>Agent settings</h2>
+    <p class="note" id="setnote">Changes rerun the whole period instantly.</p>
+    <div class="set"><div class="row"><label for="tilt">Prediction tilt (0 = equal weight)</label><output id="o-tilt"></output></div>
+      <input type="range" id="tilt" min="0" max="1" step="0.05"></div>
+    <div class="set"><label class="chk"><input type="checkbox" id="useRisk">Risk Agent on</label>
+      <div class="sub" id="riskbox">
+        <label class="chk"><input type="checkbox" id="brake">Drawdown brake</label>
+        <div class="row"><label for="dd_brake">Engage at drawdown</label><output id="o-dd_brake"></output></div>
+        <input type="range" id="dd_brake" min="0.05" max="0.4" step="0.01">
+        <div class="row"><label for="dd_release">Release at drawdown</label><output id="o-dd_release"></output></div>
+        <input type="range" id="dd_release" min="0" max="0.3" step="0.005">
+        <div class="row"><label for="brake_exposure">Exposure while braked</label><output id="o-brake_exposure"></output></div>
+        <input type="range" id="brake_exposure" min="0" max="1" step="0.05">
+        <label class="chk"><input type="checkbox" id="vol">Volatility cap</label>
+        <div class="row"><label for="vol_cap">Max expected volatility a year</label><output id="o-vol_cap"></output></div>
+        <input type="range" id="vol_cap" min="0.04" max="0.3" step="0.01">
+        <label class="chk"><input type="checkbox" id="cvar">Tail-loss cap</label>
+        <div class="row"><label for="cvar_cap">Max average loss in the worst 5% of weeks</label><output id="o-cvar_cap"></output></div>
+        <input type="range" id="cvar_cap" min="0.01" max="0.15" step="0.005">
+        <div class="row"><label for="max_weight">Max weight per ETF</label><output id="o-max_weight"></output></div>
+        <input type="range" id="max_weight" min="0.1" max="1" step="0.05">
+      </div></div>
+    <div class="set"><div class="row"><label for="band">No-trade band</label><output id="o-band"></output></div>
+      <input type="range" id="band" min="0" max="0.05" step="0.0025"></div>
+    <div class="set"><div class="row"><label for="cost_mult">Trading costs</label><output id="o-cost_mult"></output></div>
+      <input type="range" id="cost_mult" min="0" max="8" step="0.5"></div>
+    <button type="button" id="reset">Reset to defaults</button>
+  </form>
+</div></main>
+
+<section class="band replay" id="replaysec" hidden><div class="wrap">
+  <h2>Week by week</h2>
+  <div class="ctl">
+    <button type="button" id="play" aria-pressed="false">Play</button>
+    <button type="button" id="prev" aria-label="Previous week">‹ Week</button>
+    <button type="button" id="next" aria-label="Next week">Week ›</button>
+    <input type="range" id="week" min="0" max="0" step="1" aria-label="Week">
+    <span class="when" id="when"></span>
+  </div>
+  <div class="wk">
+    <div><h3 id="holdtitle">Holdings at the close</h3><div id="holdings"></div></div>
+    <div>
+      <h3>This week</h3>
+      <dl class="kv" id="weekkv"></dl>
+      <h3>Risk Agent at the decision</h3><div class="chips" id="chips"></div>
+      <h3 id="ordtitle">Orders filled at the week's open</h3><div id="orders"></div>
+    </div>
+  </div>
+  <div class="next" id="nextbox" hidden></div>
+</div></section>
+
+<section class="band" id="tablesec" hidden><div class="wrap">
+  <h2 id="tabletitle">All strategies on this period</h2>
+  <div class="scroll"><table class="res stack" id="restable"></table></div>
+  <details id="logbox"><summary id="logsum">Risk Agent log</summary><div class="scroll" id="logtable"></div></details>
+  <details id="valbox"><summary>Weekly values as a table</summary><div class="scroll" id="valtable"></div></details>
+</div></section>
+
+<footer class="band foot"><div class="wrap">
+  <p>How this was built: the original PROJECT-QUANT code was never committed, so this runs a rebuild (sim/ in the repository) that reproduces the original benchmark results to four decimals and the original agents-only result (Sharpe 0.305 against 0.306). The engine here matches the Python rebuild week by week. The trained PPO-LSTM policy cannot be rerun: its line replays the original weekly results, which exist only for the 2020–2026 test period.</p>
+  <p>Universe: 10 index ETFs (SPY, QQQ, IWM, EFA, EEM, TLT, IEF, GLD, VNQ, XLE), weekly bars. Decisions at Friday's close, orders filled at the next open, costs modelled. Prediction scores are fitted on 2005–2016 and chosen on 2017–2019, so results before 2017 are in-sample for the Prediction Agent. Past simulated results are not evidence of future returns.</p>
+</div></footer>
+
+<!--DATA-->
+<!--ENGINE-->
+<script>
+{
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const sign = (v, s) => v < 0 && +s !== 0 ? "−" : "";
+const fmtMoney = v => { const r = Math.round(Math.abs(v)); return sign(v, r) + "$" + r.toLocaleString("en-US"); };
+// round halves away from zero, as the Python report does (−26.45% shows as −26.5%)
+const fix = (x, d) => (Math.round(x * 10 ** d + 1e-7) / 10 ** d).toFixed(d);
+const fmtPct = (v, d = 1) => { if (v == null || !isFinite(v)) return "–"; const s = fix(Math.abs(v * 100), d); return sign(v, s) + s + "%"; };
+const fmtNum = (v, d = 2) => { if (v == null || !isFinite(v)) return "–"; const s = fix(Math.abs(v), d); return sign(v, s) + s; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const TRIG = { drawdown_brake: "Drawdown brake", vol_cap: "Volatility cap", cvar_cap: "Tail-loss cap" };
+const KEY = "quant-sim-settings-v1";
+const SLIDERS = ["tilt", "dd_brake", "dd_release", "brake_exposure", "vol_cap", "cvar_cap", "max_weight", "band", "cost_mult"];
+const CHECKS = ["useRisk", "brake", "vol", "cvar"];
+const FMT = { tilt: v => v.toFixed(2), cost_mult: v => v.toFixed(1) + "×", band: v => fmtPct(v, 2) };
+
+let B, E, S, view = null, k = 0, timer = null;
+
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const a in attrs) e.setAttribute(a, attrs[a]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+async function loadBundle() {
+  const tag = $("bundle");
+  if (tag) return JSON.parse(tag.textContent);
+  const res = await fetch("data.json");
+  if (!res.ok || !res.body) return res.json();
+  const reader = res.body.getReader(); const parts = []; let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value); got += value.length;
+    $("loading").firstElementChild.textContent = `Loading price data… ${(got / 1e6).toFixed(1)} MB`;
+  }
+  const all = new Uint8Array(got); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
+  return JSON.parse(new TextDecoder().decode(all));
+}
+
+function defaults() {
+  return Object.assign({}, SimEngine.DEFAULTS, B.defaults, { strategy: "agents", period: "test", capital: 10000, c_rl: true, c_spy: true, c_ew: true });
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function restore() {
+  const d = defaults();
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && typeof s === "object") for (const x in d) if (x in s && typeof s[x] === typeof d[x]) d[x] = s[x]; } catch (e) {}
+  return d;
+}
+
+function yearOf(t) { return +B.dates[t].slice(0, 4); }
+function periodRange() {
+  const T = B.dates.length, sp = B.splits;
+  if (S.period === "test") return sp.test;
+  if (S.period === "val") return sp.val;
+  if (S.period === "train") return sp.train;
+  if (S.period === "full") return [sp.train[0], T - 1];
+  const a0 = Math.max(sp.train[0], B.dates.findIndex((d, t) => t + 1 < T && yearOf(t + 1) >= S.from));
+  let b0 = T - 1; while (b0 > a0 + 1 && yearOf(b0) > S.to) b0--;
+  return b0 - a0 >= 26 ? [a0, b0] : [a0, Math.min(T - 1, a0 + 26)];
+}
+
+function rlSeries(a, b) {
+  const r0 = B.rl.t0; if (a < r0) return null;
+  const cum = B.rl.cum, rets = [];
+  for (let t = a; t < b; t++) { const j = t - r0; rets.push(cum[j] / (j ? cum[j - 1] : 1) - 1); }
+  return rets;
+}
+const curve = rets => { const c = [1]; for (const r of rets) c.push(c[c.length - 1] * (1 + r)); return c; };
+const drawdown = c => { let pk = -Infinity; return c.map(v => (pk = Math.max(pk, v), v / pk - 1)); };
+
+function compute() {
+  const [a, b] = periodRange();
+  const p = Object.assign({}, S, { account_usd: S.capital });
+  const main = E.simulate(p, a, b);
+  const label = S.strategy === "agents" ? "Multi-agent system" : B.benchmarks[S.strategy];
+  const series = [{ key: "main", label, color: "var(--s1)", eq: main.equity }];
+  const rl = rlSeries(a, b);
+  if (S.c_rl && rl) series.push({ key: "rl", label: "Shipped PPO-LSTM", color: "var(--s2)", eq: curve(rl) });
+  const spy = S.strategy === "buy_hold_spy" ? null : E.simulate(Object.assign({}, p, { strategy: "buy_hold_spy" }), a, b);
+  const ew = S.strategy === "equal_weight_hold" ? null : E.simulate(Object.assign({}, p, { strategy: "equal_weight_hold" }), a, b);
+  if (S.c_spy && spy) series.push({ key: "spy", label: "Buy & hold SPY", color: "var(--s3)", eq: spy.equity });
+  if (S.c_ew && ew) series.push({ key: "ew", label: "Equal weight", color: "var(--s4)", eq: ew.equity });
+  const rf = B.rf.slice(a, b);
+  const met = SimEngine.metrics(main.ret, rf, main.turnover, main.cost);
+  const spyRes = spy || main, spyMet = SimEngine.metrics(spyRes.ret, rf, spyRes.turnover, spyRes.cost);
+  // every strategy on this period, for the table
+  const rows = [];
+  const add = (name, res, me, rets) => rows.push({ name, me, m: rets ? SimEngine.metrics(rets, rf, null, null) : SimEngine.metrics(res.ret, rf, res.turnover, res.cost), end: rets ? curve(rets).pop() : res.equity[res.equity.length - 1] });
+  const dflt = Object.assign({}, defaults(), { strategy: "agents", account_usd: S.capital });
+  add("Multi-agent system" + (S.strategy === "agents" ? " (your settings)" : ""), S.strategy === "agents" ? main : E.simulate(p.strategy === "agents" ? p : Object.assign({}, p, { strategy: "agents" }), a, b), S.strategy === "agents");
+  const same = SLIDERS.concat(CHECKS).every(x => S[x] === dflt[x]);
+  if (!same) add("Multi-agent system (default settings)", E.simulate(dflt, a, b), false);
+  if (rl) add("Shipped PPO-LSTM (original results)", null, false, rl);
+  for (const key in B.benchmarks) add(B.benchmarks[key], key === S.strategy ? main : key === "buy_hold_spy" && spy ? spy : key === "equal_weight_hold" && ew ? ew : E.simulate(Object.assign({}, p, { strategy: key }), a, b), key === S.strategy);
+  rows.sort((x, y) => y.m.sharpe - x.m.sharpe);
+  return { a, b, main, series, met, spyMet, rows, label, rl: !!rl };
+}
+
+function niceStep(span, n) {
+  const raw = span / n, mag = 10 ** Math.floor(Math.log10(raw));
+  for (const m of [1, 2, 2.5, 5, 10]) if (m * mag >= raw) return m * mag;
+  return 10 * mag;
+}
+
+function drawChart(svg, cfg) {
+  const W = Math.max(280, svg.clientWidth || svg.parentNode.clientWidth), H = cfg.h;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  svg.textContent = "";
+  const narrow = W < 560, labels = cfg.labels && !narrow;
+  const M = { l: cfg.ml, r: narrow ? 10 : 128, t: 8, b: 24 };  // same right edge on both charts so the weeks line up
+  const n = cfg.series[0].values.length;
+  const all = cfg.series.flatMap(s => s.values);
+  let lo = Math.min(...all), hi = Math.max(...all);
+  if (cfg.top0) hi = 0;
+  const step = niceStep((hi - lo) || 1, narrow ? 4 : 5);
+  lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step; if (hi === lo) hi = lo + step;
+  const x = i => M.l + (n > 1 ? i / (n - 1) : 0) * (W - M.l - M.r);
+  const y = v => M.t + (hi - v) / (hi - lo) * (H - M.t - M.b);
+  if (cfg.shade) {
+    let s0 = -1;
+    for (let i = 0; i <= cfg.shade.length; i++) {
+      const on = i < cfg.shade.length && cfg.shade[i];
+      if (on && s0 < 0) s0 = i;
+      if (!on && s0 >= 0) { el("rect", { x: x(s0), y: M.t, width: Math.max(1.5, x(i) - x(s0)), height: H - M.t - M.b, fill: "var(--alarmbg)" }, svg); s0 = -1; }
+    }
+  }
+  for (let j = 0; lo + j * step <= hi + step / 2; j++) {
+    const v = Math.round((lo + j * step) / step * 1e6) / 1e6 * step;
+    el("line", { x1: M.l, x2: W - M.r, y1: y(v), y2: y(v), stroke: "var(--grid)", "stroke-width": 1 }, svg);
+    const t = el("text", { x: M.l - 8, y: y(v) + 4, "text-anchor": "end", "font-size": 12, fill: "var(--muted)" }, svg);
+    t.textContent = cfg.yfmt(v);
+  }
+  if (cfg.base != null) el("line", { x1: M.l, x2: W - M.r, y1: y(cfg.base), y2: y(cfg.base), stroke: "var(--line)", "stroke-dasharray": "3 3" }, svg);
+  const dates = cfg.dates, years = [];
+  dates.forEach((d, i) => { if (i === 0 || d.slice(0, 4) !== dates[i - 1].slice(0, 4)) years.push(i); });
+  const every = Math.ceil(years.length / Math.max(2, Math.floor((W - M.l - M.r) / 56)));
+  years.forEach((i, j) => {
+    if (i === 0 && years.length > 1 && years[1] < n * 0.04) return;
+    if (j % every) return;
+    el("line", { x1: x(i), x2: x(i), y1: H - M.b, y2: H - M.b + 4, stroke: "var(--line)" }, svg);
+    const t = el("text", { x: x(i), y: H - M.b + 17, "text-anchor": "middle", "font-size": 12, fill: "var(--muted)" }, svg);
+    t.textContent = dates[i].slice(0, 4);
+  });
+  cfg.series.forEach(s => {
+    el("path", { d: s.values.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1)).join(""), fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+  });
+  if (labels) {
+    const ends = cfg.series.map(s => ({ s, y: y(s.values[n - 1]) })).sort((p, q) => p.y - q.y);
+    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 30) ends[i].y = ends[i - 1].y + 30;
+    ends.forEach(e => {
+      const t = el("text", { x: W - M.r + 8, y: e.y + 2, "font-size": 12, fill: "var(--ink)" }, svg);
+      const t1 = el("tspan", { x: W - M.r + 8, "font-weight": 600 }, t); t1.textContent = cfg.endfmt(e.s.values[n - 1]);
+      const t2 = el("tspan", { x: W - M.r + 8, dy: 14, fill: "var(--muted)" }, t); t2.textContent = e.s.label;
+    });
+  }
+  const mark = el("line", { y1: M.t, y2: H - M.b, stroke: "var(--ink)", "stroke-width": 1.5 }, svg);
+  const cross = el("line", { y1: M.t, y2: H - M.b, stroke: "var(--muted)", "stroke-width": 1, visibility: "hidden" }, svg);
+  const dots = cfg.series.map(s => el("circle", { r: 4, fill: s.color, stroke: "var(--bg)", "stroke-width": 2, visibility: "hidden" }, svg));
+  const hit = el("rect", { x: M.l, y: 0, width: W - M.l - M.r, height: H, fill: "transparent" }, svg);
+  const idx = ev => { const r = svg.getBoundingClientRect(); const px = (ev.clientX - r.left) / r.width * W; return Math.max(0, Math.min(n - 1, Math.round((px - M.l) / (W - M.l - M.r) * (n - 1)))); };
+  hit.addEventListener("pointermove", ev => { const i = idx(ev); hover(i, ev); });
+  hit.addEventListener("pointerleave", () => hover(-1));
+  hit.addEventListener("click", ev => { const i = idx(ev); setWeek(Math.max(0, i - 1)); });
+  return { x, y, n, mark, cross, dots, series: cfg.series, W, H };
+}
+
+let charts = [];
+function hover(i, ev) {
+  const tip = $("tip");
+  for (const c of charts) {
+    const vis = i >= 0 ? "visible" : "hidden";
+    c.cross.setAttribute("visibility", vis);
+    c.dots.forEach((d, j) => { d.setAttribute("visibility", vis); if (i >= 0) { d.setAttribute("cx", c.x(i)); d.setAttribute("cy", c.y(c.series[j].values[i])); } });
+    if (i >= 0) { c.cross.setAttribute("x1", c.x(i)); c.cross.setAttribute("x2", c.x(i)); }
+  }
+  if (i < 0) { tip.style.display = "none"; return; }
+  const v = view, dates = B.dates.slice(v.a, v.b + 1);
+  tip.textContent = "";
+  const d = document.createElement("div"); d.className = "d"; d.textContent = i === 0 ? "Start, " + dates[0] : "Week ending " + dates[i]; tip.appendChild(d);
+  v.series.forEach(s => {
+    const r = document.createElement("div"); const k2 = document.createElement("i"); k2.style.background = s.color;
+    const b = document.createElement("b"); b.textContent = fmtMoney(s.eq[i] * S.capital) + "  " + fmtPct(drawdown(s.eq)[i]);
+    const t = document.createElement("span"); t.textContent = s.label;
+    r.append(k2, b, t); tip.appendChild(r);
+  });
+  tip.style.display = "block";
+  const box = $("charts").getBoundingClientRect(), svgBox = $("eq").getBoundingClientRect();
+  const px = svgBox.left - box.left + charts[0].x(i) / charts[0].W * svgBox.width;
+  const left = px + 14 + tip.offsetWidth > box.width ? px - 14 - tip.offsetWidth : px + 14;
+  tip.style.left = Math.max(0, left) + "px"; tip.style.top = (svgBox.top - box.top + 8) + "px";
+}
+
+function render() {
+  view = compute();
+  const v = view, dates = B.dates.slice(v.a, v.b + 1), m = v.met, sm = v.spyMet;
+  $("final").textContent = fmtMoney(S.capital * v.main.equity[v.main.equity.length - 1]);
+  $("finalcap").textContent = `${v.label}: ${fmtMoney(S.capital)} invested at the close on ${dates[0]}, value on ${dates[dates.length - 1]} (${m.weeks} weeks).`;
+  const strip = (name, a, b) => `<div class="strip"><span>${esc(name)}</span><b>${esc(a)}</b><span>${esc(b)}</span></div>`;
+  $("strips").innerHTML = `<div class="strip head"><span></span><span>${esc(v.label)}</span><span>Buy &amp; hold SPY</span></div>`
+    + strip("Return a year", fmtPct(m.cagr), fmtPct(sm.cagr)) + strip("Sharpe ratio", fmtNum(m.sharpe), fmtNum(sm.sharpe))
+    + strip("Max drawdown", fmtPct(m.max_dd), fmtPct(sm.max_dd)) + strip("Volatility a year", fmtPct(m.vol), fmtPct(sm.vol))
+    + strip("Turnover a year", fmtNum(m.turnover_pa), fmtNum(sm.turnover_pa)) + strip("Trading costs a year", fmtNum(m.cost_bps_pa, 1) + " bp", fmtNum(sm.cost_bps_pa, 1) + " bp");
+  $("legend").innerHTML = v.series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.label)}</span>`).join("")
+    + (S.strategy === "agents" && S.useRisk && S.brake ? `<span><i class="sh"></i>Drawdown brake on</span>` : "");
+  $("c-rl").disabled = !(v.a >= B.rl.t0);
+  $("c-rl").parentElement.title = v.a >= B.rl.t0 ? "" : "Original results exist only for the 2020–2026 test period";
+  drawCharts();
+  renderTable(); renderLog();
+  const wk = $("week"); wk.max = v.main.ret.length - 1;
+  if (k > v.main.ret.length - 1) k = v.main.ret.length - 1;
+  setWeek(k, true);
+  renderNext();
+  const agents = S.strategy === "agents";
+  $("settings").classList.toggle("dis", !agents);
+  $("setnote").textContent = agents ? "Changes rerun the whole period instantly." : "These settings apply to the multi-agent system. Pick it under Strategy to use them.";
+  ["dd_brake", "dd_release", "brake_exposure", "vol_cap", "cvar_cap", "max_weight", "brake", "vol", "cvar"].forEach(id => $(id).disabled = !S.useRisk);
+  $("riskbox").classList.toggle("dis", !S.useRisk);
+  $("valtable").textContent = ""; $("valbox").open = false;
+}
+
+function drawCharts() {
+  const v = view, dates = B.dates.slice(v.a, v.b + 1);
+  const shade = S.strategy === "agents" ? [false].concat(v.main.log.map(e => e.triggers.includes("drawdown_brake"))) : null;
+  charts = [
+    drawChart($("eq"), { h: 330, ml: 64, labels: true, dates, shade, base: S.capital, yfmt: v => fmtMoney(v), endfmt: v => fmtMoney(v),
+      series: v.series.map(s => ({ label: s.label, color: s.color, values: s.eq.map(x => x * S.capital) })) }),
+    drawChart($("dd"), { h: 170, ml: 64, labels: false, top0: true, dates, shade, yfmt: v => fmtPct(v, 0), endfmt: fmtPct,
+      series: v.series.map(s => ({ label: s.label, color: s.color, values: drawdown(s.eq) })) }),
+  ];
+  placeMark();
+}
+function placeMark() { for (const c of charts) { const i = k + 1; c.mark.setAttribute("x1", c.x(i)); c.mark.setAttribute("x2", c.x(i)); } }
+
+function setWeek(i, quiet) {
+  const v = view, res = v.main, n = res.ret.length;
+  k = Math.max(0, Math.min(n - 1, i));
+  $("week").value = k;
+  const t = v.a + k, dEnd = B.dates[t + 1], dDec = B.dates[t];
+  $("when").textContent = "Week ending " + dEnd;
+  placeMark();
+  const val = S.capital * res.equity[k + 1], valStart = S.capital * res.equity[k];
+  const hold = res.hold[k], cash = 1 - hold.reduce((s, x) => s + x, 0);
+  const rows = B.assets.map((a, j) => ({ a, w: hold[j] })).concat([{ a: "Cash", w: cash, cash: true }]);
+  const maxw = Math.max(0.0001, ...rows.map(r => Math.abs(r.w)));
+  $("holdtitle").textContent = `Holdings at the close on ${dEnd}`;
+  $("holdings").innerHTML = rows.map(r => `<div class="hrow${r.cash ? " cash" : ""}"><span>${esc(r.a)}</span><span class="tr"><span class="fl" style="display:block;width:${(Math.max(0, r.w) / maxw * 100).toFixed(1)}%"></span></span><span>${esc(fmtPct(r.w))}</span><span>${esc(fmtMoney(r.w * val))}</span></div>`).join("");
+  const ret = res.ret[k], dd = drawdown(res.equity)[k + 1];
+  const reg = B.regime[t], names = B.meta.regimes;
+  const regTxt = reg && reg[0] != null ? names.map((nm, j) => `${nm} ${Math.round(reg[j] * 100)}%`).join(" · ") : "–";
+  $("weekkv").innerHTML = [["Account value", fmtMoney(val)], ["Week's return", fmtPct(ret, 2) + ` (${fmtMoney(val - valStart)})`],
+    ["Drawdown", fmtPct(dd)], ["Market regime at the decision", regTxt], ["Trading cost", fmtMoney(res.cost[k] * valStart)]]
+    .map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("");
+  const log = res.log ? res.log[k] : null;
+  $("chips").innerHTML = log ? (log.triggers.length ? log.triggers.map(x => `<span class="chip">${esc(TRIG[x])}</span>`).join("") : `<span class="ok">No limit triggered.</span>`)
+    + ` <span class="ok">Exposure ${esc(fmtPct(log.exposure, 0))}.</span>` : `<span class="ok">Benchmarks have no Risk Agent.</span>`;
+  const tr = res.trade[k], vo = res.vopen[k] * valStart;
+  const ords = B.assets.map((a, j) => ({ a, d: tr[j] * vo })).filter(o => Math.abs(o.d) >= 0.5).sort((p, q) => Math.abs(q.d) - Math.abs(p.d));
+  $("ordtitle").textContent = `Orders filled at the open after the ${dDec} close`;
+  $("orders").innerHTML = ords.length ? `<table class="orders"><tbody>${ords.map(o => `<tr><td class="${o.d > 0 ? "buy" : "sell"}">${o.d > 0 ? "Buy" : "Sell"}</td><td>${esc(o.a)}</td><td>${esc(fmtMoney(Math.abs(o.d)))}</td></tr>`).join("")}</tbody></table>`
+    : `<p class="ok">${log && !log.traded ? "No orders: every change was inside the no-trade band." : "No orders this week."}</p>`;
+  if (!quiet) save();
+}
+
+function renderNext() {
+  const v = view, box = $("nextbox"), T = B.dates.length;
+  if (S.strategy !== "agents" || v.b !== T - 1 || !v.main.next) { box.hidden = true; return; }
+  const nx = v.main.next, st = v.main.state, val = S.capital * st.equity[st.equity.length - 1];
+  const rows = B.assets.map((a, j) => ({ a, now: st.w[j], tgt: nx.target[j] })).sort((p, q) => q.tgt - p.tgt);
+  box.hidden = false;
+  box.innerHTML = `<h3 style="margin-top:0">Next decision, after the ${esc(B.dates[T - 1])} close</h3>`
+    + `<p class="ok">${nx.traded ? "Orders would be sent for the following week." : "No orders: every change is inside the no-trade band."} Risk limits triggered: ${esc(nx.triggers.map(x => TRIG[x]).join(", ") || "none")}. Cash: ${esc(fmtPct(1 - nx.target.reduce((s, x) => s + x, 0)))}.</p>`
+    + `<div class="scroll"><table class="res"><thead><tr><th>ETF</th><th>Now</th><th>Target</th><th>Order</th></tr></thead><tbody>`
+    + rows.map(r => { const d = (r.tgt - r.now) * val; return `<tr><td>${esc(r.a)}</td><td>${esc(fmtPct(r.now))}</td><td>${esc(fmtPct(r.tgt))}</td><td>${nx.traded && Math.abs(d) >= 0.5 ? esc((d > 0 ? "Buy " : "Sell ") + fmtMoney(Math.abs(d))) : "–"}</td></tr>`; }).join("")
+    + `</tbody></table></div>`;
+}
+
+function renderTable() {
+  const v = view, d = B.dates;
+  $("tabletitle").textContent = `All strategies, ${d[v.a]} to ${d[v.b]}`;
+  $("restable").innerHTML = `<thead><tr><th>Strategy</th><th>Value of ${esc(fmtMoney(S.capital))}</th><th>Return a year</th><th>Volatility</th><th>Sharpe</th><th>Max drawdown</th><th>Turnover a year</th><th>Costs a year</th></tr></thead><tbody>`
+    + v.rows.map(r => `<tr${r.me ? ' class="me"' : ""}><td>${esc(r.name)}</td><td>${esc(fmtMoney(r.end * S.capital))}</td><td>${esc(fmtPct(r.m.cagr))}</td><td>${esc(fmtPct(r.m.vol))}</td><td>${esc(fmtNum(r.m.sharpe))}</td><td>${esc(fmtPct(r.m.max_dd))}</td><td>${esc(fmtNum(r.m.turnover_pa))}</td><td>${r.m.cost_bps_pa == null ? "–" : esc(fmtNum(r.m.cost_bps_pa, 1) + " bp")}</td></tr>`).join("") + "</tbody>";
+}
+
+function renderLog() {
+  const v = view, log = v.main.log;
+  if (!log) { $("logbox").hidden = true; return; }
+  $("logbox").hidden = false;
+  const ev = log.map((e, i) => ({ e, i })).filter(x => x.e.triggers.length);
+  const counts = {}; ev.forEach(x => x.e.triggers.forEach(t => counts[t] = (counts[t] || 0) + 1));
+  $("logsum").textContent = `Risk Agent log: ${ev.length} of ${log.length} weeks with an intervention` + (ev.length ? " (" + Object.entries(counts).map(([a, b]) => `${TRIG[a].toLowerCase()} ${b}`).join(", ") + ")" : "");
+  $("logtable").innerHTML = ev.length ? `<table class="res stack"><thead><tr><th>Decision after the close</th><th>Limits triggered</th><th>Exposure</th><th>Orders sent</th></tr></thead><tbody>`
+    + ev.map(x => `<tr><td>${esc(B.dates[v.a + x.i])}</td><td>${esc(x.e.triggers.map(t => TRIG[t]).join(", "))}</td><td>${esc(fmtPct(x.e.exposure, 0))}</td><td>${x.e.traded ? "yes" : "no"}</td></tr>`).join("") + "</tbody></table>" : "";
+}
+
+function renderValues() {
+  const v = view, dates = B.dates.slice(v.a, v.b + 1);
+  $("valtable").innerHTML = `<table class="res"><thead><tr><th>Week ending</th>${v.series.map(s => `<th>${esc(s.label)}</th>`).join("")}</tr></thead><tbody>`
+    + dates.map((d, i) => `<tr><td>${esc(d)}</td>${v.series.map(s => `<td>${esc(fmtMoney(s.eq[i] * S.capital))}</td>`).join("")}</tr>`).join("") + "</tbody></table>";
+}
+
+function syncControls() {
+  for (const id of SLIDERS) { $(id).value = S[id]; $("o-" + id).textContent = (FMT[id] || (x => fmtPct(x, 1)))(+S[id]); }
+  for (const id of CHECKS) $(id).checked = S[id];
+  $("strategy").value = S.strategy; $("capital").value = S.capital;
+  $("c-rl").checked = S.c_rl; $("c-spy").checked = S.c_spy; $("c-ew").checked = S.c_ew;
+  document.querySelectorAll("[data-p]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.p === S.period)));
+  const [a, b] = periodRange(); $("from").value = yearOf(a + 1); $("to").value = yearOf(b);
+}
+
+let pending = 0;
+function update() { syncControls(); save(); cancelAnimationFrame(pending); pending = requestAnimationFrame(render); }
+
+function stop() { clearInterval(timer); timer = null; $("play").textContent = "Play"; $("play").setAttribute("aria-pressed", "false"); }
+
+function start(bundle) {
+  B = bundle; E = SimEngine.create(B); S = restore();
+  const years = []; for (let y = yearOf(B.splits.train[0] + 1); y <= yearOf(B.dates.length - 1); y++) years.push(y);
+  $("from").innerHTML = years.map(y => `<option>${y}</option>`).join(""); $("to").innerHTML = $("from").innerHTML;
+  $("strategy").innerHTML = `<option value="agents">Multi-agent system</option>` + Object.entries(B.benchmarks).map(([k2, v]) => `<option value="${esc(k2)}">${esc(v)}</option>`).join("");
+  for (const id of SLIDERS) $(id).addEventListener("input", () => { S[id] = +$(id).value; if (id === "dd_brake" && S.dd_release > S.dd_brake) S.dd_release = S.dd_brake; if (id === "dd_release" && S.dd_release > S.dd_brake) S.dd_release = S.dd_brake; update(); });
+  for (const id of CHECKS) $(id).addEventListener("change", () => { S[id] = $(id).checked; update(); });
+  document.querySelectorAll("[data-p]").forEach(b => b.addEventListener("click", () => { S.period = b.dataset.p; k = 1e9; update(); }));
+  for (const id of ["from", "to"]) $(id).addEventListener("change", () => { S.period = "custom"; S.from = +$("from").value; S.to = Math.max(S.from, +$("to").value); k = 1e9; update(); });
+  $("strategy").addEventListener("change", () => { S.strategy = $("strategy").value; update(); });
+  $("capital").addEventListener("change", () => { const c = +$("capital").value; if (c >= 100) S.capital = Math.round(c); update(); });
+  [["c-rl", "c_rl"], ["c-spy", "c_spy"], ["c-ew", "c_ew"]].forEach(([id, key]) => $(id).addEventListener("change", () => { S[key] = $(id).checked; update(); }));
+  $("reset").addEventListener("click", () => { const d = defaults(); for (const x of SLIDERS.concat(CHECKS)) S[x] = d[x]; update(); });
+  $("week").addEventListener("input", () => { stop(); setWeek(+$("week").value); });
+  $("prev").addEventListener("click", () => { stop(); setWeek(k - 1); });
+  $("next").addEventListener("click", () => { stop(); setWeek(k + 1); });
+  $("play").addEventListener("click", () => {
+    if (timer) { stop(); return; }
+    if (k >= view.main.ret.length - 1) setWeek(0);
+    $("play").textContent = "Pause"; $("play").setAttribute("aria-pressed", "true");
+    timer = setInterval(() => { if (k >= view.main.ret.length - 1) { stop(); return; } setWeek(k + 1, true); }, 90);
+  });
+  $("valbox").addEventListener("toggle", () => { if ($("valbox").open && !$("valtable").firstChild) renderValues(); });
+  $("eq").addEventListener("keydown", ev => { if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") { ev.preventDefault(); stop(); setWeek(k + (ev.key === "ArrowRight" ? 1 : -1)); } });
+  if (S.from === undefined) { S.from = 2020; S.to = 2026; }
+  $("loading").hidden = true; $("app").hidden = false; $("replaysec").hidden = false; $("tablesec").hidden = false;
+  k = 1e9; syncControls(); render();
+  const ro = new ResizeObserver(() => { if (view) drawCharts(); }); ro.observe($("charts"));
+}
+
+loadBundle().then(start).catch(err => { $("loading").firstElementChild.textContent = "The simulator could not load its data: " + err.message; });
+}
+</script>
+</body>
+</html>
