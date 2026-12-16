@@ -1,0 +1,22 @@
+# Default study configuration. Any field of MarketConfig / TaskConfig / TrainConfig
+# in rlsor/config.py can be overridden here; unknown keys raise an error.
+market:
+  adv: 5000000            # average daily volume, shares
+  impact_feedback: true   # false = price-taker simulator
+  strategic_strength: 0.8 # how strongly other traders front-run detected participation
+  perm_eta: 0.35          # square-root permanent impact coefficient
+task:
+  n_steps: 30
+  pct_adv_range: [0.01, 0.20]
+  horizon_range: [5.0, 240.0]
+  unfilled_penalty_bps: 100.0
+  domain_randomization: 0.25
+train:
+  seed: 7
+  iterations: 400
+  episodes_per_iter: 64
+  lr: 0.0007
+  smooth_coef: 0.05
+  train_period: ["2018-01-01", "2021-12-31"]
+  val_period: ["2022-01-01", "2022-06-30"]
+  test_period: ["2022-07-01", "2023-12-31"]

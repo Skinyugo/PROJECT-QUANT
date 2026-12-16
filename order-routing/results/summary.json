@@ -1,0 +1,15 @@
+{
+  "test_orders": 782,
+  "best_baseline": "VWAP",
+  "agent_is_bps": 14.249504544869902,
+  "best_baseline_is_bps": 21.306988434644303,
+  "saving_vs_best_bps": 7.0574838897743986,
+  "saving_vs_twap_bps": 8.304804456372853,
+  "p_holm_vs_best": 1.0341660861001856e-09,
+  "agent_fill_rate": 0.9830008585658137,
+  "annual_saving_10bn_musd": 7.0574838897743986,
+  "latency_ms_p99": 0.20656996999605326,
+  "ml_accuracy": 0.5970833333333333,
+  "best_val_is_bps": 23.97411012980832,
+  "runtime_min": 20.445834346612294
+}
