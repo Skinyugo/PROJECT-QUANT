@@ -1,0 +1,44 @@
+{
+  // Terminal > Run Task...
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Set up Python environment (first time, needs internet once)",
+      "type": "shell",
+      "command": "bash setup_env.sh",
+      "windows": {"command": ".\\setup_env.bat"},
+      "options": {"cwd": "${workspaceFolder}"},
+      "problemMatcher": []
+    },
+    {
+      "label": "Simulate one order",
+      "type": "shell",
+      "command": "${command:python.interpreterPath} simulate.py",
+      "options": {"cwd": "${workspaceFolder}"},
+      "problemMatcher": [],
+      "group": {"kind": "build", "isDefault": true}
+    },
+    {
+      "label": "Simulate 200 random orders",
+      "type": "shell",
+      "command": "${command:python.interpreterPath} simulate.py --batch 200",
+      "options": {"cwd": "${workspaceFolder}"},
+      "problemMatcher": []
+    },
+    {
+      "label": "Open the interactive app (offline)",
+      "type": "shell",
+      "command": "${command:python.interpreterPath} open_app.py",
+      "options": {"cwd": "${workspaceFolder}"},
+      "problemMatcher": []
+    },
+    {
+      "label": "Run the unit tests",
+      "type": "shell",
+      "command": "${command:python.interpreterPath} -m pytest -q",
+      "options": {"cwd": "${workspaceFolder}"},
+      "problemMatcher": [],
+      "group": {"kind": "test", "isDefault": true}
+    }
+  ]
+}
