@@ -1,0 +1,111 @@
+{
+  // Run and Debug panel (Ctrl+Shift+D): pick a configuration, then press F5.
+  // Every configuration runs offline. Outputs go to the output/ folder.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "1. Simulate one order (default settings)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/simulate.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "2. Simulate one order (choose settings)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/simulate.py",
+      "args": ["--regime", "${input:regime}", "--side", "${input:side}", "--size", "${input:size}",
+               "--horizon", "${input:horizon}", "--seed", "${input:seed}", "--compare", "${input:compare}"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "3. Simulate a batch of random orders",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/simulate.py",
+      "args": ["--batch", "${input:batch}", "--regime", "${input:batchRegime}", "--compare", "${input:compare}"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "4. Open the interactive app in the browser",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/open_app.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "5. Run the unit tests",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["-q"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "6. Quick study (about 3 minutes)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/run_experiments.py",
+      "args": ["--quick", "--out", "output/quick_study"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "7. Full study (30-60 minutes)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/run_experiments.py",
+      "args": ["--out", "output/full_study"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "8. Train a new agent (about 6 minutes)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/train.py",
+      "args": ["--out", "output/models/my_ppo_sor.pt"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "9. Simulate one order with my trained agent",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/simulate.py",
+      "args": ["--model", "output/models/my_ppo_sor.pt", "--out", "output/my_agent_order"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "10. Rebuild the interactive app from the study model",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/export_app.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    }
+  ],
+  "inputs": [
+    {"id": "regime", "type": "pickString", "description": "Market conditions",
+     "options": ["calm", "normal", "volatile", "stressed", "meme", "flash"], "default": "normal"},
+    {"id": "side", "type": "pickString", "description": "Buy or sell", "options": ["buy", "sell"], "default": "buy"},
+    {"id": "size", "type": "promptString", "description": "Order size, % of daily volume (1-20)", "default": "3"},
+    {"id": "horizon", "type": "promptString", "description": "Minutes to complete (5-240)", "default": "120"},
+    {"id": "seed", "type": "promptString", "description": "Market scenario number (any whole number)", "default": "2024"},
+    {"id": "compare", "type": "pickString", "description": "Benchmark to compare against",
+     "options": ["vwap", "twap", "pov", "ac", "heuristic", "ml"], "default": "vwap"},
+    {"id": "batch", "type": "promptString", "description": "Number of random orders", "default": "200"},
+    {"id": "batchRegime", "type": "pickString", "description": "Market conditions (calendar = 2022-23 test-period mix)",
+     "options": ["calendar", "calm", "normal", "volatile", "stressed", "meme", "flash"], "default": "calendar"}
+  ]
+}

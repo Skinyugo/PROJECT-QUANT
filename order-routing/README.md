@@ -6,11 +6,16 @@ smart order router that cuts the implementation shortfall of large institutional
 orders across fragmented venues, and tests it against industry benchmarks with
 statistics suited to financial time series.
 
+**Using VS Code?** Open this folder and follow [START_HERE.md](START_HERE.md): one-time
+setup, then run and debug configurations that generate the simulated output offline.
+
 Run everything from this `order-routing/` folder:
 
 ```
 pip install -r requirements.txt
 python -m pytest                              # 14 tests, ~10 s
+python simulate.py                            # simulate one order -> output/ (tables + charts)
+python simulate.py --batch 300                # many random orders, mean costs with 95% CIs
 python scripts/run_experiments.py --quick     # smoke run of the whole study, ~3 min
 python scripts/run_experiments.py             # full study, ~30-60 min on 4 CPU cores
 python scripts/export_app.py --check          # rebuild the offline app + parity test
@@ -132,6 +137,8 @@ rlsor/
   agents/baselines.py       TWAP, VWAP, POV, Almgren-Chriss, heuristic SOR, ML signal
   evaluation/               metrics, statistics, economics, plots, runner
   data/calibration.py       LOBSTER loader and parameter estimation
+simulate.py                 simulate one order or a batch → output/ (CSV + charts)
+open_app.py                 open the offline interactive app in the browser
 scripts/run_experiments.py  full study → results/report.md
 scripts/train.py            train one agent
 scripts/evaluate.py         evaluate a saved agent on any period / regime
@@ -139,5 +146,7 @@ scripts/export_app.py       build the offline interactive app
 app/                        engine.js (JS port), template.html, parity_check.js,
                             order_routing_sim.html (the built app)
 configs/default.yaml        study configuration
+.vscode/                    VS Code run configurations, tasks and settings
+setup_env.bat / .sh         one-time environment setup (Windows / macOS, Linux)
 tests/                      unit tests
 ```
